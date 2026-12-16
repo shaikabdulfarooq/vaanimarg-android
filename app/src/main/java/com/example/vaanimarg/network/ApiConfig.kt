@@ -48,6 +48,7 @@ class ApiConfig(private val context: Context) {
         isLenient = true
         encodeDefaults = true
         coerceInputValues = true
+        explicitNulls = false
     }
 
     private val okHttpClient: OkHttpClient by lazy {

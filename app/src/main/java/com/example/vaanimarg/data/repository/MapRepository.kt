@@ -16,6 +16,7 @@ import com.example.vaanimarg.data.models.PlaceDto
 import com.example.vaanimarg.data.models.PoiDto
 import com.example.vaanimarg.data.models.PreemptRequest
 import com.example.vaanimarg.data.models.PreemptResponse
+import com.example.vaanimarg.data.models.RouteOptionDto
 import com.example.vaanimarg.data.models.StopDetailsDto
 import com.example.vaanimarg.data.models.StreetViewResponse
 import com.example.vaanimarg.data.models.TrafficSignalDto
@@ -27,6 +28,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
+import java.net.URLEncoder
 import java.util.Locale
 
 @Serializable
@@ -34,6 +36,31 @@ data class ViewportBundle(
     val mapFeatures: MapFeaturesDto,
     val pois: List<PoiDto>,
     val infrastructure: InfrastructureResponse
+)
+
+@Serializable
+data class PhotonFeatureProperties(
+    val name: String = "",
+    val country: String? = null,
+    val state: String? = null,
+    val city: String? = null,
+    val street: String? = null
+)
+
+@Serializable
+data class PhotonGeometry(
+    val coordinates: List<Double> = emptyList()
+)
+
+@Serializable
+data class PhotonFeature(
+    val properties: PhotonFeatureProperties = PhotonFeatureProperties(),
+    val geometry: PhotonGeometry = PhotonGeometry()
+)
+
+@Serializable
+data class PhotonResponse(
+    val features: List<PhotonFeature> = emptyList()
 )
 
 class MapRepository(private val apiConfig: ApiConfig) {
@@ -76,7 +103,41 @@ class MapRepository(private val apiConfig: ApiConfig) {
         activeSearchJob = job
         runCatching {
             if (job.isCancelled) throw CancellationException("Search cancelled")
-            apiConfig.getApiService().searchPlaces(query, category, limit)
+            val localPlaces = runCatching { apiConfig.getApiService().searchPlaces(query, category, limit) }.getOrDefault(emptyList())
+
+            if (localPlaces.size < 3) {
+                val photonRes = runCatching {
+                    val client = okhttp3.OkHttpClient()
+                    val req = okhttp3.Request.Builder()
+                        .url("https://photon.komoot.io/api/?q=${URLEncoder.encode(query, "UTF-8")}&limit=6")
+                        .build()
+                    val resp = client.newCall(req).execute()
+                    val bodyStr = resp.body?.string() ?: "{}"
+                    val photonJson = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+                    photonJson.decodeFromString<PhotonResponse>(bodyStr)
+                }.getOrNull()
+
+                val photonPlaces = photonRes?.features?.mapNotNull { f ->
+                    if (f.geometry.coordinates.size >= 2) {
+                        val lon = f.geometry.coordinates[0]
+                        val lat = f.geometry.coordinates[1]
+                        val name = f.properties.name.ifBlank { "Unknown Place" }
+                        val addr = listOfNotNull(f.properties.street, f.properties.city, f.properties.state, f.properties.country).joinToString(", ")
+                        PlaceDto(
+                            id = "photon_${name.hashCode()}",
+                            name = name,
+                            lat = lat,
+                            lon = lon,
+                            address = addr,
+                            category = "photon"
+                        )
+                    } else null
+                } ?: emptyList()
+
+                (localPlaces + photonPlaces).distinctBy { it.id }.take(limit)
+            } else {
+                localPlaces
+            }
         }
     }
 
@@ -103,7 +164,7 @@ class MapRepository(private val apiConfig: ApiConfig) {
 
             coroutineScope {
                 val deferredFeatures = async { apiConfig.getApiService().getMapFeatures(minLat, maxLat, minLon, maxLon) }
-                val deferredPois = async { apiConfig.getApiService().getPois(minLat, maxLat, minLon, maxLon) }
+                val deferredPois = async { apiConfig.getApiService().getPois(minLat, maxLat, minLon, maxLon, 180) }
                 val deferredInfra = async { apiConfig.getApiService().getInfrastructure(minLat, maxLat, minLon, maxLon) }
 
                 val bundle = ViewportBundle(
@@ -168,7 +229,32 @@ class MapRepository(private val apiConfig: ApiConfig) {
                 destQuery = destQuery,
                 language = language
             )
-            apiConfig.getApiService().navigate(req)
+            val navResult = runCatching { apiConfig.getApiService().navigate(req) }.getOrNull()
+            if (navResult != null && navResult.routes.isNotEmpty()) {
+                navResult
+            } else if (origin != null && destination != null) {
+                val dirRes = apiConfig.getApiService().getDirections(
+                    DirectionsRequest(origin.lat, origin.lon, destination.lat, destination.lon, "driving")
+                )
+                val routeOption = RouteOptionDto(
+                    routeId = "osrm_fallback_${System.currentTimeMillis()}",
+                    title = "Road Route via OSRM",
+                    totalFare = 45.0,
+                    totalDurationMinutes = dirRes.durationMinutes,
+                    distanceKm = dirRes.distanceKm,
+                    mode = "driving",
+                    polylineCoordinates = dirRes.geometry,
+                    spokenInstructionEn = "Drive ${dirRes.distanceKm} kilometers, taking approximately ${dirRes.durationMinutes} minutes."
+                )
+                NavigateResponse(
+                    routes = listOf(routeOption),
+                    originName = origin.name ?: "Origin",
+                    destinationName = destination.name ?: "Destination",
+                    spokenInstructionEn = "Calculated road route via OSRM fallback."
+                )
+            } else {
+                navResult ?: NavigateResponse()
+            }
         }
     }
 
