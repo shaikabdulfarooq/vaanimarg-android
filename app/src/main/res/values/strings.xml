@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">VaaniMarg</string>
+    <string name="search_hint">Search places, bus routes, auto stands...</string>
+    <string name="category_all">All Places</string>
+    <string name="category_auto_stands">Auto Stands</string>
+    <string name="category_bus_stands">Bus Stands</string>
+    <string name="category_traffic_signals">Traffic Signals</string>
+    <string name="category_restaurants">Restaurants</string>
+    <string name="category_hospitals">Hospitals</string>
+    <string name="category_temples">Temples</string>
+    <string name="category_atms">ATMs</string>
+    <string name="category_tourist">Tourist Attractions</string>
+    <string name="category_hotels">Hotels</string>
+    <string name="category_cafes">Cafes</string>
+    <string name="category_malls">Shopping Malls</string>
+    <string name="category_parks">Parks</string>
+    <string name="category_education">Education</string>
+    <string name="sign_in">Sign in</string>
+    <string name="sign_out">Sign out</string>
+    <string name="saved_routes">Saved Routes</string>
+    <string name="total_fare">Total Fare</string>
+    <string name="duration">Duration</string>
+    <string name="last_service_cutoff">Last Service Cutoff</string>
+    <string name="directions_here">Directions Here</string>
+    <string name="set_as_start">Set as Start</string>
+    <string name="share_whatsapp">Share on WhatsApp</string>
+    <string name="add_missing_auto_stand">Add Missing Auto Stand</string>
+    <string name="signal_static_disclaimer">Static signal timing: Subject to traffic variations.</string>
+    <string name="signal_sim_disclaimer">Live signal timing disclaimer: Simulated schedule for testing.</string>
+    <string name="permission_location_prompt">Location permission required for navigation and 108 ambulance green-wave features.</string>
+</resources>

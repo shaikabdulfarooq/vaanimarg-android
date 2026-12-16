@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">వాణిమార్గ</string>
+    <string name="search_hint">స్థలాలు, బస్సు మార్గాలు, ఆటో స్టాండ్‌ల కోసం వెతకండి...</string>
+    <string name="category_all">అన్ని స్థలాలు</string>
+    <string name="category_auto_stands">ఆటో స్టాండ్లు</string>
+    <string name="category_bus_stands">బస్సు స్టాండ్లు</string>
+    <string name="category_traffic_signals">ట్రాఫిక్ సిగ్నల్స్</string>
+    <string name="category_restaurants">రెస్టారెంట్లు</string>
+    <string name="category_hospitals">ఆసుపత్రులు</string>
+    <string name="category_temples">దేవాలయాలు</string>
+    <string name="category_atms">ఏటీఎమ్‌లు</string>
+    <string name="category_tourist">సందర్శనీయ స్థలాలు</string>
+    <string name="category_hotels">హోటళ్ళు</string>
+    <string name="category_cafes">కేఫ్‌లు</string>
+    <string name="category_malls">షాపింగ్ మాల్స్</string>
+    <string name="category_parks">పార్కులు</string>
+    <string name="category_education">విద్యాసంస్థలు</string>
+    <string name="sign_in">లాగిన్</string>
+    <string name="sign_out">లాగౌట్</string>
+    <string name="saved_routes">సేవ్ చేసిన మార్గాలు</string>
+    <string name="total_fare">మొత్తం ఛార్జీ</string>
+    <string name="duration">సమయం</string>
+    <string name="last_service_cutoff">చివరి సర్వీస్ సమయం</string>
+    <string name="directions_here">ఇక్కడికి దారితీయు</string>
+    <string name="set_as_start">ప్రారంభ స్థానంగా ఎంచుకో</string>
+    <string name="share_whatsapp">వాట్సాప్‌లో షేర్ చేయండి</string>
+    <string name="add_missing_auto_stand">మిస్సింగ్ ఆటో స్టాండ్ జోడించండి</string>
+    <string name="signal_static_disclaimer">స్టాటిక్ సిగ్నల్ టైమింగ్: ట్రాఫిక్ హెచ్చుతగ్గులకు లోబడి ఉంటుంది.</string>
+    <string name="signal_sim_disclaimer">లైవ్ సిగ్నల్ టైమింగ్ నిరాకరణ: పరీక్ష కోసం సిమ్యులేట్ చేసిన షెడ్యూల్.</string>
+    <string name="permission_location_prompt">నేవిగేషన్ మరియు 108 అంబులెన్స్ గ్రీన్-వేవ్ ఫీచర్ల కోసం లొకేషన్ అనుమతి అవసరం.</string>
+</resources>
